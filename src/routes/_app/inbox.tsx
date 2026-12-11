@@ -3,8 +3,10 @@ import { Outlet, createFileRoute, useParams } from "@tanstack/react-router";
 import { useAccountId } from "@/lib/account";
 import { cn } from "@/lib/utils";
 import { ConversationList } from "@/features/inbox/components/ConversationList";
+import { pageHead } from "@/lib/page-head";
 
 export const Route = createFileRoute("/_app/inbox")({
+  head: () => pageHead("Caixa de entrada", "Conversas de atendimento e vendas no Nexus One."),
   component: InboxLayout,
 });
 

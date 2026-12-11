@@ -63,7 +63,7 @@ async function purgeCallTranscripts(accountId: string, c: RetentionCutoffs) {
     .from("calls")
     .select("id, started_at")
     .eq("account_id", accountId)
-    .or("transcript.not.is.null,transcript_segments.not.is.null")
+    .or("transcript.not.is.null,transcript_segments.neq.[]")
     .lt("started_at", c.transcriptsBefore.toISOString())
     .limit(BATCH);
   if (error) throw new Error(`calls (transcrições): ${error.message}`);
@@ -73,7 +73,7 @@ async function purgeCallTranscripts(accountId: string, c: RetentionCutoffs) {
   if (ids.length === 0) return { count: 0, full: false };
   const { error: up } = await db
     .from("calls")
-    .update({ transcript: null, transcript_segments: null })
+    .update({ transcript: null, transcript_segments: [] })
     .in("id", ids);
   if (up) throw new Error(`calls update: ${up.message}`);
   return { count: ids.length, full: (data ?? []).length === BATCH };

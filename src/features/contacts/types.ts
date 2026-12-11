@@ -3,7 +3,7 @@ import type { SegmentFilter } from "@/features/segments/rules";
 import type { Tables } from "@/integrations/supabase/types";
 import { PLATFORM_LABEL } from "@/components/brand/platform-label";
 
-export type ContactRow = Tables<"contacts">;
+export type ContactRow = Omit<Tables<"contacts">, "lead_source">;
 
 export type Lifecycle = "lead" | "opportunity" | "customer" | "inactive";
 

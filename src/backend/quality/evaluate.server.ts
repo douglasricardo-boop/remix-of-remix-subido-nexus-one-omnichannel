@@ -141,7 +141,7 @@ type Row = {
   score?: number | null;
   ai_score?: number | null;
   eliminated?: boolean;
-  items?: Json;
+  items?: NonNullable<Json>;
   summary?: string | null;
   model?: string | null;
   cost_usd?: number;
@@ -249,7 +249,7 @@ export async function evaluateInteraction(
       score: total.score,
       ai_score: total.score,
       eliminated: total.eliminated,
-      items: items as unknown as Json,
+      items: items as unknown as NonNullable<Json>,
       summary: String(r.data.summary ?? "").slice(0, 800),
       model: r.model,
       cost_usd: r.costUsd,

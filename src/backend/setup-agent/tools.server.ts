@@ -58,7 +58,7 @@ async function patchSettings(
   const cur = (data?.settings ?? {}) as Record<string, Json | undefined>;
   const { error } = await db
     .from("accounts")
-    .update({ settings: fn(cur) as Json })
+    .update({ settings: fn(cur) as NonNullable<Json> })
     .eq("id", accountId);
   if (error) throw new Error(error.message);
 }
@@ -200,7 +200,7 @@ async function insertOpener(accountId: string, messages: { text: string; blocks:
         account_id: accountId,
         role: "assistant",
         content: m.text,
-        parts: parts as unknown as Json,
+        parts: parts as unknown as NonNullable<Json>,
       })
       .select("id, role, content, actions, parts, created_at")
       .single();

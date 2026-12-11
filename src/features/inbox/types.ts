@@ -7,7 +7,7 @@ export type Channel = Omit<Tables<"channels">, "webhook_token">;
 /** Colunas que o cliente pode ler de channels (o banco recusa select("*") por causa do token). */
 export const CHANNEL_CLIENT_COLUMNS =
   "id, account_id, provider, platform, name, external_id, handle, status, status_detail, config, owner_user_id, is_shared, ai_enabled, last_event_at, created_at, updated_at";
-export type Contact = Tables<"contacts">;
+export type Contact = Omit<Tables<"contacts">, "lead_source">;
 export type ContactIdentity = Tables<"contact_identities">;
 export type Deal = Tables<"deals">;
 export type PipelineStage = Tables<"pipeline_stages">;

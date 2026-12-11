@@ -40,7 +40,7 @@ export async function saveForm(caller: Caller, raw: Record<string, unknown>) {
     channels,
     include_ai: raw["include_ai"] !== false,
     is_active: raw["is_active"] !== false,
-    criteria: criteria as unknown as Json,
+    criteria: criteria as unknown as NonNullable<Json>,
   };
   const db = admin();
   const id = raw["id"];
@@ -253,7 +253,7 @@ export async function saveCalibration(caller: Caller, body: Record<string, unkno
         account_id: caller.accountId,
         evaluation_id: e.id,
         reviewer_user_id: caller.userId,
-        items: mine as unknown as Json,
+        items: mine as unknown as NonNullable<Json>,
         score: total.score,
         agreement: pct,
         notes: String(body["notes"] ?? "").slice(0, 1000) || null,

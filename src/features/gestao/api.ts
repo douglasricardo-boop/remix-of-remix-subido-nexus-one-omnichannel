@@ -86,7 +86,7 @@ export function useSaveWorkforceSettings(accountId: string) {
           answer_seconds: s.answer_seconds,
           shrinkage_pct: s.shrinkage_pct,
           chat_concurrency: s.chat_concurrency,
-          aht_seconds: s.aht_seconds as Json,
+          aht_seconds: s.aht_seconds as NonNullable<Json>,
           weeks_history: s.weeks_history,
           updated_by: u.user?.id ?? null,
         },
@@ -166,7 +166,7 @@ export function useCreateShifts(accountId: string) {
       const { error } = await supabase.from("workforce_shifts").insert(
         rows.map((r) => ({
           ...r,
-          breaks: r.breaks as Json,
+          breaks: r.breaks as NonNullable<Json>,
           account_id: accountId,
           created_by: u.user?.id ?? null,
         })),

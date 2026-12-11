@@ -21,7 +21,8 @@ import type { Json, Tables } from "@/integrations/supabase/types";
 
 type Automation = Tables<"automations">;
 type Run = Tables<"automation_runs">;
-type Contact = Tables<"contacts">;
+// select("*") returns stored columns, not the computed lead_source field.
+type Contact = Omit<Tables<"contacts">, "lead_source">;
 
 const MAX_HOPS = 25;
 
@@ -35,7 +36,7 @@ async function enqueue<K extends keyof JobPayloads>(
   const { error } = await admin().rpc("enqueue_job", {
     _account: accountId,
     _kind: kind,
-    _payload: payload as unknown as Json,
+    _payload: payload as unknown as NonNullable<Json>,
     ...(runAt ? { _run_at: runAt.toISOString() } : {}),
     ...(dedupe ? { _dedupe: dedupe } : {}),
   });
@@ -77,7 +78,7 @@ async function log(
       node_type: nodeType,
       status,
       message: message.slice(0, 500),
-      data: data as Json,
+      data: data as NonNullable<Json>,
     });
 }
 
@@ -384,7 +385,7 @@ async function applyAction(
           trigger: {
             ...(automation.trigger as Record<string, unknown>),
             rr_cursor: cursor + 1,
-          } as Json,
+          } as NonNullable<Json>,
         })
         .eq("id", automation.id);
       await db.from("contacts").update({ owner_user_id: pick }).eq("id", contact.id);
@@ -420,7 +421,7 @@ async function applyAction(
         };
         await db
           .from("contacts")
-          .update({ custom: custom as Json })
+          .update({ custom: custom as NonNullable<Json> })
           .eq("id", contact.id);
       }
       return "Campo preenchido";
@@ -600,7 +601,7 @@ export async function runStep(
     if (!node) {
       await db
         .from("automation_runs")
-        .update({ context: context as Json, current_node: null })
+        .update({ context: context as NonNullable<Json>, current_node: null })
         .eq("id", run.id);
       await finishRun({ ...run, current_node: nodeId }, "done", null);
       return { done: true, hops: hop };
@@ -632,7 +633,7 @@ export async function runStep(
     if (plan.status === "done") {
       await db
         .from("automation_runs")
-        .update({ context: context as Json, current_node: null })
+        .update({ context: context as NonNullable<Json>, current_node: null })
         .eq("id", run.id);
       await finishRun({ ...run, current_node: node.id }, "done", null);
       return { done: true, hops: hop + 1 };
@@ -646,7 +647,7 @@ export async function runStep(
           current_node: plan.next,
           next_at: plan.at.toISOString(),
           step_seq: seq,
-          context: context as Json,
+          context: context as NonNullable<Json>,
         })
         .eq("id", run.id);
       await scheduleStep(run.account_id, run.id, seq, plan.at);
@@ -670,7 +671,7 @@ export async function runStep(
       status: "running",
       current_node: nodeId,
       step_seq: seq,
-      context: context as Json,
+      context: context as NonNullable<Json>,
       next_at: new Date().toISOString(),
     })
     .eq("id", run.id);
@@ -732,7 +733,7 @@ export async function enroll(
         status: "running",
         source: opts.source,
         enrolled_by: opts.userId ?? null,
-        context: (opts.context ?? {}) as Json,
+        context: (opts.context ?? {}) as NonNullable<Json>,
       })
       .select("id, account_id, automation_id, contact_id")
       .single();

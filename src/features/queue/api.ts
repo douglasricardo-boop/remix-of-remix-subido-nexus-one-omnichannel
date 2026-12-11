@@ -555,7 +555,7 @@ export function useSaveDialing(accountId: string, userId: string | undefined) {
   return useQueueMutation(accountId, async (rules: DialingRules) => {
     const { error } = await supabase.from("call_center_settings").upsert({
       account_id: accountId,
-      dialing: rules as unknown as Json,
+      dialing: rules as unknown as NonNullable<Json>,
       dialing_accepted_at: new Date().toISOString(),
       dialing_accepted_by: userId ?? null,
     });

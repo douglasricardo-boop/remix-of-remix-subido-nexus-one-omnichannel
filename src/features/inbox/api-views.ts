@@ -61,7 +61,7 @@ export function useSaveInboxView(accountId: string) {
       const { error } = await supabase
         .from("inbox_views")
         .upsert(
-          { account_id: accountId, name: name.trim(), filters: filters as unknown as Json },
+          { account_id: accountId, name: name.trim(), filters: filters as unknown as NonNullable<Json> },
           { onConflict: "account_id,user_id,name" },
         );
       if (error) throw error;

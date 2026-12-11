@@ -16,3 +16,6 @@
 - Onboarding is ONE conversation: the Nexa roteiro (`src/backend/setup-agent/roteiro.ts`, done() read from real tables) is the only source of what is missing. The old step wizard was retired; do not add a second setup flow.
 - Use the managed Lovable OAuth broker for Google and Lovable, returning to the public sign-in page before internal navigation.
 - Keep credential validation and redirect sanitization in the browser-safe authentication module, tested independently of network services.
+
+## Database type boundaries
+- Keep writes to non-null JSON columns non-null and model stored contact rows without computed fields; generated types distinguish storage columns from computed selections.

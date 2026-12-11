@@ -45,8 +45,8 @@ export async function trainAndScore(accountId: string): Promise<TrainSummary> {
       trained_at: new Date().toISOString(),
       samples: r.samples,
       positives: r.positives,
-      weights: r.model as unknown as Json,
-      metrics: { accuracy, reason: null } as Json,
+      weights: r.model as unknown as NonNullable<Json>,
+      metrics: { accuracy, reason: null } as NonNullable<Json>,
     });
   } else {
     await db.from("lead_score_models").upsert({
@@ -54,8 +54,8 @@ export async function trainAndScore(accountId: string): Promise<TrainSummary> {
       trained_at: new Date().toISOString(),
       samples,
       positives: (labeled ?? []).filter((x) => x.label === 1).length,
-      weights: {} as Json,
-      metrics: { accuracy: null, reason: check.reason } as Json,
+      weights: {} as NonNullable<Json>,
+      metrics: { accuracy: null, reason: check.reason } as NonNullable<Json>,
     });
   }
 
@@ -79,7 +79,7 @@ export async function trainAndScore(accountId: string): Promise<TrainSummary> {
       contact_id: r.contact_id,
       account_id: accountId,
       score: p?.score ?? null,
-      factors: (p?.factors ?? []) as unknown as Json,
+      factors: (p?.factors ?? []) as unknown as NonNullable<Json>,
       best_hour: h?.hour ?? null,
       best_dow: h?.dow ?? null,
       reply_samples: h?.samples ?? 0,
