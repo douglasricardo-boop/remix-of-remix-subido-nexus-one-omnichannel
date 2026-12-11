@@ -1,0 +1,67 @@
+# Mídia das reuniões do Nexus One na VPS da VIA: LiveKit (SFU), Egress (gravação), Redis,
+# o worker do livecoach e o Caddy (TLS automático). Ligações (Zadarma) NÃO passam por aqui.
+# Uso: cp .env.example .env && preencher && ./deploy.sh
+services:
+  redis:
+    image: redis:7.4.1-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--bind", "127.0.0.1", "--save", "", "--appendonly", "no"]
+    network_mode: host
+
+  livekit:
+    image: livekit/livekit-server:v1.13.7
+    restart: unless-stopped
+    command: ["--config", "/etc/livekit.yaml"]
+    network_mode: host # WebRTC precisa das portas UDP direto no host
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml:ro
+    environment:
+      LIVEKIT_KEYS: "${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}"
+    depends_on: [redis]
+
+  egress:
+    image: livekit/egress:v1.14.1
+    restart: unless-stopped
+    network_mode: host
+    cap_add: [SYS_ADMIN]
+    working_dir: /out # sem S3, as gravações caem em ./recordings
+    environment:
+      EGRESS_CONFIG_FILE: /etc/egress.yaml
+    volumes:
+      - ./egress.yaml:/etc/egress.yaml:ro
+      - ./recordings:/out
+    depends_on: [livekit]
+
+  nexus-worker:
+    build:
+      context: ../..
+      dockerfile: worker/Dockerfile
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      LIVEKIT_URL: "ws://127.0.0.1:7880"
+      LIVEKIT_API_KEY: "${LIVEKIT_API_KEY}"
+      LIVEKIT_API_SECRET: "${LIVEKIT_API_SECRET}"
+      DEEPGRAM_API_KEY: "${DEEPGRAM_API_KEY}"
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
+      COACH_MODEL: "${COACH_MODEL:-}"
+      NEXUS_URL: "${NEXUS_URL}"
+      NEXUS_AGENT_SECRET: "${NEXUS_AGENT_SECRET}"
+    depends_on: [livekit]
+
+  caddy:
+    image: caddy:2.8.4-alpine
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      MEET_DOMAIN: "${MEET_DOMAIN}"
+      ACME_EMAIL: "${ACME_EMAIL}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data: {}
+  caddy_config: {}

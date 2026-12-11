@@ -1,0 +1,4 @@
+.env
+livekit.yaml
+egress.yaml
+recordings/

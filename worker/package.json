@@ -1,0 +1,21 @@
+{
+  "name": "nexus-worker",
+  "private": true,
+  "type": "module",
+  "description": "Agente do livecoach do Nexus One: entra oculto nas salas LiveKit, transcreve por participante e dá dicas ao vendedor pelo playbook.",
+  "scripts": {
+    "dev": "tsx src/main.ts dev",
+    "start": "tsx src/main.ts start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@livekit/agents": "1.9.1",
+    "@livekit/agents-plugin-deepgram": "1.9.1",
+    "@livekit/rtc-node": "1.1.0",
+    "tsx": "4.20.6"
+  },
+  "devDependencies": {
+    "@types/node": "22.18.6",
+    "typescript": "5.9.3"
+  }
+}

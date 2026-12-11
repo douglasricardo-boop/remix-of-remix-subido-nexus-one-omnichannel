@@ -1,0 +1,11 @@
+{
+	email {$ACME_EMAIL}
+}
+
+# Sinalização do LiveKit (wss) e TURN/TLS no mesmo domínio.
+{$MEET_DOMAIN} {
+	encode gzip
+	@health path /health
+	respond @health "ok" 200
+	reverse_proxy 127.0.0.1:7880
+}

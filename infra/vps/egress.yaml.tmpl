@@ -1,0 +1,17 @@
+# LiveKit Egress: grava o áudio da reunião (padrão) ou o vídeo composto.
+# Sem S3 configurado, os arquivos ficam em ./recordings na VPS. Para levar ao Storage do Supabase
+# (compatível com S3), preencha o bloco s3 com as credenciais S3 do projeto (ver README).
+log_level: info
+api_key: ${LIVEKIT_API_KEY}
+api_secret: ${LIVEKIT_API_SECRET}
+ws_url: ws://127.0.0.1:7880
+redis:
+  address: 127.0.0.1:6379
+health_port: 9090
+# s3:
+#   access_key: ${S3_ACCESS_KEY}
+#   secret: ${S3_SECRET}
+#   region: sa-east-1
+#   endpoint: https://<ref>.storage.supabase.co/storage/v1/s3
+#   bucket: meeting-recordings
+#   force_path_style: true
